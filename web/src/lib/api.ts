@@ -74,6 +74,8 @@ async function get<T>(apiPath: string, locale: Locale, store = true): Promise<T>
   if (now < downUntil) {
     const s = stale();
     if (s) return s;
+    // Backend yaqinda javob bermagan va nusxa yo'q — har so'rovda kutib qolmaymiz
+    throw new Error(`API down: ${apiPath}`);
   }
 
   try {
@@ -118,7 +120,41 @@ async function get<T>(apiPath: string, locale: Locale, store = true): Promise<T>
   }
 }
 
-export const getHome = (locale: Locale) => get<HomeData>("/home/", locale);
+/** Backend ulanmagan yoki 5xx bo'lsa (masalan Netlify'da faqat frontend) — sayt bo'sh ma'lumot bilan ochiladi. */
+function isDown(err: any) {
+  return !(typeof err?.status === "number" && err.status < 500);
+}
+
+const EMPTY_HOME: HomeData = {
+  hero: [],
+  stats: [],
+  universities: [],
+  news: [],
+  events: [],
+  updates: [],
+  achievements: [],
+  links: [],
+  media: {},
+  gallery_extra: [],
+  settings: {
+    contact_email: "",
+    contact_phone: "",
+    address: "",
+    telegram_url: "",
+    youtube_url: "",
+    linkedin_url: "",
+    instagram_url: "",
+  },
+};
+
+export async function getHome(locale: Locale): Promise<HomeData> {
+  try {
+    return await get<HomeData>("/home/", locale);
+  } catch (err) {
+    if (isDown(err)) return EMPTY_HOME;
+    throw err;
+  }
+}
 
 export const getUniversities = (
   locale: Locale,
@@ -127,18 +163,26 @@ export const getUniversities = (
   const q = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => v && q.set(k, v));
   const qs = q.toString();
-  return get<UniversityListItem[]>(`/universities/${qs ? `?${qs}` : ""}`, locale);
+  return get<UniversityListItem[]>(`/universities/${qs ? `?${qs}` : ""}`, locale).catch((err) => {
+    if (isDown(err)) return [] as UniversityListItem[];
+    throw err;
+  });
 };
 
 export const getUniversity = (locale: Locale, slug: string) =>
   get<UniversityDetail>(`/universities/${encodeURIComponent(slug)}/`, locale);
 
 export async function getNews(locale: Locale, category?: string) {
-  const data = await get<{ results: NewsItem[] }>(
-    `/news/${category ? `?category=${category}` : ""}`,
-    locale,
-  );
-  return data.results;
+  try {
+    const data = await get<{ results: NewsItem[] }>(
+      `/news/${category ? `?category=${category}` : ""}`,
+      locale,
+    );
+    return data.results;
+  } catch (err) {
+    if (isDown(err)) return [] as NewsItem[];
+    throw err;
+  }
 }
 
 export type NewsPage = { count: number; results: NewsItem[] };
@@ -154,7 +198,7 @@ export async function getNewsPage(
   try {
     return await get<NewsPage>(`/news/?${qs}`, locale, !p.q);
   } catch (err: any) {
-    if (err?.status === 404) return { count: 0, results: [] };
+    if (err?.status === 404 || isDown(err)) return { count: 0, results: [] };
     throw err;
   }
 }

@@ -3,6 +3,7 @@
 Oxirgi yangilanish: 2026-10-29 (zip uzjapan_17 dan davom)
 
 ## Tugagan
+- 2026-12-03 Netlify: `web/` va `admin/` alohida Netlify loyihasi sifatida (Base directory = `web` yoki `admin`, `netlify.toml` shu papkada). `NETLIFY=true` da `output: standalone` o'chadi. Backend ulanmagan bo'lsa web bo'sh ma'lumot bilan ochiladi (getHome/getUniversities/getNews/getNewsPage zaxira qiymat qaytaradi). Backend (Django) Netlify'da ishlamaydi — alohida joylanadi, so'ng `API_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_MEDIA_URL` Netlify env'ga yoziladi.
 - Saytda bosh sahifa, universitetlar, yangiliklar, "Biz haqimizda" (fotorealistik banner, 3 tilli), talaba kabineti.
 - Kabinet: faqat email bilan kirish (ixtiyoriy kod: `CABINET_REQUIRE_CODE=1`), ariza holati + murojaatlar va admin javoblari.
 - Admin: arizalar (faqat o'qish, ZIP yuklash), murojaatlar + javob yuborish, KPI, login/parolni tiklash/bloklash.
