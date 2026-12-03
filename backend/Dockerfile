@@ -11,4 +11,5 @@ RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--worker-class", "gthread", "--threads", "4", "--timeout", "120", "--keep-alive", "5"]
+# PORT va GUNICORN_WORKERS — hosting (Render va h.k.) uchun; Docker Compose uchun standart 8000 va 3
+CMD gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${GUNICORN_WORKERS:-3} --worker-class gthread --threads 4 --timeout 120 --keep-alive 5

@@ -3,6 +3,7 @@
 Oxirgi yangilanish: 2026-10-29 (zip uzjapan_17 dan davom)
 
 ## Tugagan
+- 2026-12-03 Render (bepul sinov): `render.yaml` (Blueprint) — `uzjapan-backend` (Docker, rootDir backend, frankfurt) + `uzjapan-db` (Postgres free). `SERVE_MEDIA=1` da media Django orqali beriladi (nginx yo'q joyda). Dockerfile CMD endi `${PORT:-8000}` va `${GUNICORN_WORKERS:-3}`. `.gitattributes`: `*.sh` doim LF. Bepul tarifda media qayta ishga tushganda o'chadi, baza 30 kun.
 - 2026-12-03 Netlify: `web/` va `admin/` alohida Netlify loyihasi sifatida (Base directory = `web` yoki `admin`, `netlify.toml` shu papkada). `NETLIFY=true` da `output: standalone` o'chadi. Backend ulanmagan bo'lsa web bo'sh ma'lumot bilan ochiladi (getHome/getUniversities/getNews/getNewsPage zaxira qiymat qaytaradi). Backend (Django) Netlify'da ishlamaydi — alohida joylanadi, so'ng `API_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_MEDIA_URL` Netlify env'ga yoziladi.
 - Saytda bosh sahifa, universitetlar, yangiliklar, "Biz haqimizda" (fotorealistik banner, 3 tilli), talaba kabineti.
 - Kabinet: faqat email bilan kirish (ixtiyoriy kod: `CABINET_REQUIRE_CODE=1`), ariza holati + murojaatlar va admin javoblari.

@@ -1,0 +1,53 @@
+# Render Blueprint: Django backend + PostgreSQL (bepul tarif, sinov uchun).
+# Render -> New -> Blueprint -> shu repo. SEED_ADMIN_PASSWORD so'raladi (admin paneldagi "admin" paroli).
+# Eslatma: bepul tarifda yuklangan fayllar (media) qayta ishga tushganda o'chadi; bepul baza 30 kun ishlaydi.
+databases:
+  - name: uzjapan-db
+    plan: free
+    region: frankfurt
+    databaseName: uzjapan
+    user: uzjapan
+
+services:
+  - type: web
+    name: uzjapan-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: uzjapan-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://uzjapaneducation.netlify.app,https://uzjapan-admin.netlify.app"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://uzjapaneducation.netlify.app,https://uzjapan-admin.netlify.app"
+      - key: PUBLIC_WEB_URL
+        value: "https://uzjapaneducation.netlify.app"
+      - key: PUBLIC_ADMIN_URL
+        value: "https://uzjapan-admin.netlify.app"
+      - key: SERVE_MEDIA
+        value: "1"
+      - key: CLAMAV_HOST
+        value: ""
+      - key: CLAMAV_REQUIRED
+        value: "0"
+      - key: PORT
+        value: "8000"
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: SEED_DEMO
+        value: "1"
+      - key: SEED_ADMIN_USERNAME
+        value: "admin"
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
